@@ -1,0 +1,4 @@
+{"title":"CISA KEV","catalogVersion":"2026.11.27","count":2,"vulnerabilities":[
+ {"cveID":"CVE-2026-120705","vendorProject":"OSGeo","product":"GeoServer","vulnerabilityName":"OSGeo GeoServer XML Injection Vulnerability","dateAdded":"2026-11-27","shortDescription":"XML injection in WFS.","cwes":["CWE-91","CWE-611"]},
+ {"cveID":"CVE-2019-0001","vendorProject":"Old","product":"Thing","vulnerabilityName":"Old thing","dateAdded":"2019-01-01","shortDescription":"old","cwes":[]}
+]}

@@ -5,6 +5,7 @@ environment:
 
 workspace:
   - apps/capture
+  - apps/signal
   - packages/intent_router
   - packages/srs
   - packages/core_storage
