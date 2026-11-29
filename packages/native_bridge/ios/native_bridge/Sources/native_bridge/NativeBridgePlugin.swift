@@ -11,13 +11,14 @@ enum TriggerKeys {
   static let known: Set<String> = ["capture", "count", "night"]
 }
 
-public class NativeBridgePlugin: NSObject, FlutterPlugin, TriggerHostApi {
+public class NativeBridgePlugin: NSObject, FlutterPlugin, TriggerHostApi, DeviceHostApi {
   private var flutterApi: TriggerFlutterApi?
   private var observer: NSObjectProtocol?
 
   public static func register(with registrar: FlutterPluginRegistrar) {
     let instance = NativeBridgePlugin()
     TriggerHostApiSetup.setUp(binaryMessenger: registrar.messenger(), api: instance)
+    DeviceHostApiSetup.setUp(binaryMessenger: registrar.messenger(), api: instance)
     instance.flutterApi = TriggerFlutterApi(binaryMessenger: registrar.messenger())
     instance.observer = NotificationCenter.default.addObserver(
       forName: TriggerKeys.notification, object: nil, queue: .main
@@ -62,5 +63,13 @@ public class NativeBridgePlugin: NSObject, FlutterPlugin, TriggerHostApi {
       quickSettingsTile: false,
       onDeviceSpeech: recognizer?.supportsOnDeviceRecognition ?? false
     )
+  }
+
+  func battery() throws -> BatteryInfo {
+    let device = UIDevice.current
+    device.isBatteryMonitoringEnabled = true
+    let level = device.batteryLevel  // -1.0 when unknown (Simulator)
+    let charging = device.batteryState == .charging || device.batteryState == .full
+    return BatteryInfo(level: level < 0 ? -1 : Int64((level * 100).rounded()), charging: charging)
   }
 }

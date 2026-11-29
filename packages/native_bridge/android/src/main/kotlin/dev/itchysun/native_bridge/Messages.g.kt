@@ -260,12 +260,59 @@ data class PlatformCaps (
     return "PlatformCaps(platform=$platform, osVersion=$osVersion, appIntents=$appIntents, quickSettingsTile=$quickSettingsTile, onDeviceSpeech=$onDeviceSpeech)"
   }
 }
+
+/** Generated class from Pigeon that represents data sent in messages. */
+data class BatteryInfo (
+  /** 0–100, or -1 when unknown (e.g. Simulator). */
+  val level: Long,
+  val charging: Boolean
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): BatteryInfo {
+      val level = pigeonVar_list[0] as Long
+      val charging = pigeonVar_list[1] as Boolean
+      return BatteryInfo(level, charging)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      level,
+      charging,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as BatteryInfo
+    return MessagesPigeonUtils.deepEquals(this.level, other.level) && MessagesPigeonUtils.deepEquals(this.charging, other.charging)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.level)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.charging)
+    return result
+  }
+  override fun toString(): String {
+    return "BatteryInfo(level=$level, charging=$charging)"
+  }
+}
 private open class MessagesPigeonCodec : StandardMessageCodec() {
   override fun readValueOfType(type: Byte, buffer: ByteBuffer): Any? {
     return when (type) {
       129.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
           PlatformCaps.fromList(it)
+        }
+      }
+      130.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          BatteryInfo.fromList(it)
         }
       }
       else -> super.readValueOfType(type, buffer)
@@ -275,6 +322,10 @@ private open class MessagesPigeonCodec : StandardMessageCodec() {
     when (value) {
       is PlatformCaps -> {
         stream.write(129)
+        writeValue(stream, value.toList())
+      }
+      is BatteryInfo -> {
+        stream.write(130)
         writeValue(stream, value.toList())
       }
       else -> super.writeValue(stream, value)
@@ -360,6 +411,37 @@ class TriggerFlutterApi(private val binaryMessenger: BinaryMessenger, private va
         } else {
           continuation.resumeWithException(MessagesPigeonUtils.createConnectionError(channelName))
         } 
+      }
+    }
+  }
+}
+/** Generated interface from Pigeon that represents a handler of messages from Flutter. */
+interface DeviceHostApi {
+  fun battery(): BatteryInfo
+
+  companion object {
+    /** The codec used by DeviceHostApi. */
+    val codec: MessageCodec<Any?> by lazy {
+      MessagesPigeonCodec()
+    }
+    /** Sets up an instance of `DeviceHostApi` to handle messages through the `binaryMessenger`. */
+    @JvmOverloads
+    fun setUp(binaryMessenger: BinaryMessenger, api: DeviceHostApi?, messageChannelSuffix: String = "") {
+      val separatedMessageChannelSuffix = if (messageChannelSuffix.isNotEmpty()) ".$messageChannelSuffix" else ""
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.native_bridge.DeviceHostApi.battery$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              listOf(api.battery())
+            } catch (exception: Throwable) {
+              MessagesPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
       }
     }
   }

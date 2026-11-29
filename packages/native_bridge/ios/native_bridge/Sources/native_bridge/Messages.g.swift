@@ -248,11 +248,54 @@ struct PlatformCaps: Hashable, CustomStringConvertible {
   }
 }
 
+/// Generated class from Pigeon that represents data sent in messages.
+struct BatteryInfo: Hashable, CustomStringConvertible {
+  /// 0–100, or -1 when unknown (e.g. Simulator).
+  var level: Int64
+  var charging: Bool
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> BatteryInfo? {
+    let level = pigeonVar_list[0] as! Int64
+    let charging = pigeonVar_list[1] as! Bool
+
+    return BatteryInfo(
+      level: level,
+      charging: charging
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      level,
+      charging,
+    ]
+  }
+  static func == (lhs: BatteryInfo, rhs: BatteryInfo) -> Bool {
+    if Swift.type(of: lhs) != Swift.type(of: rhs) {
+      return false
+    }
+    return MessagesPigeonInternal.deepEquals(lhs.level, rhs.level) && MessagesPigeonInternal.deepEquals(lhs.charging, rhs.charging)
+  }
+
+  func hash(into hasher: inout Hasher) {
+    hasher.combine("BatteryInfo")
+    MessagesPigeonInternal.deepHash(value: level, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: charging, hasher: &hasher)
+  }
+
+  public var description: String {
+    return "BatteryInfo(level: \(String(describing: level)), charging: \(String(describing: charging)))"
+  }
+}
+
 private class MessagesPigeonCodecReader: FlutterStandardReader {
   override func readValue(ofType type: UInt8) -> Any? {
     switch type {
     case 129:
       return PlatformCaps.fromList(self.readValue() as! [Any?])
+    case 130:
+      return BatteryInfo.fromList(self.readValue() as! [Any?])
     default:
       return super.readValue(ofType: type)
     }
@@ -263,6 +306,9 @@ private class MessagesPigeonCodecWriter: FlutterStandardWriter {
   override func writeValue(_ value: Any) {
     if let value = value as? PlatformCaps {
       super.writeByte(129)
+      super.writeValue(value.toList())
+    } else if let value = value as? BatteryInfo {
+      super.writeByte(130)
       super.writeValue(value.toList())
     } else {
       super.writeValue(value)
@@ -365,6 +411,32 @@ class TriggerFlutterApi: TriggerFlutterApiProtocol {
           continuation.resume()
         }
       }
+    }
+  }
+}
+/// Generated protocol from Pigeon that represents a handler of messages from Flutter.
+protocol DeviceHostApi {
+  func battery() throws -> BatteryInfo
+}
+
+/// Generated setup class from Pigeon to handle messages through the `binaryMessenger`.
+class DeviceHostApiSetup {
+  static var codec: FlutterStandardMessageCodec { MessagesPigeonCodec.shared }
+  /// Sets up an instance of `DeviceHostApi` to handle messages through the `binaryMessenger`.
+  static func setUp(binaryMessenger: FlutterBinaryMessenger, api: DeviceHostApi?, messageChannelSuffix: String = "") {
+    let channelSuffix = messageChannelSuffix.count > 0 ? ".\(messageChannelSuffix)" : ""
+    let batteryChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.native_bridge.DeviceHostApi.battery\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      batteryChannel.setMessageHandler { _, reply in
+        do {
+          let result = try api.battery()
+          reply(wrapResult(result))
+        } catch {
+          reply(wrapError(error))
+        }
+      }
+    } else {
+      batteryChannel.setMessageHandler(nil)
     }
   }
 }

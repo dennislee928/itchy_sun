@@ -3,6 +3,7 @@ package dev.itchysun.native_bridge
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
+import android.os.BatteryManager
 import android.os.Build
 import android.speech.SpeechRecognizer
 import io.flutter.embedding.engine.plugins.FlutterPlugin
@@ -24,6 +25,7 @@ class NativeBridgePlugin :
     FlutterPlugin,
     ActivityAware,
     TriggerHostApi,
+    DeviceHostApi,
     PluginRegistry.NewIntentListener {
 
     private var context: Context? = null
@@ -35,11 +37,13 @@ class NativeBridgePlugin :
     override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         context = binding.applicationContext
         TriggerHostApi.setUp(binding.binaryMessenger, this)
+        DeviceHostApi.setUp(binding.binaryMessenger, this)
         flutterApi = TriggerFlutterApi(binding.binaryMessenger)
     }
 
     override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         TriggerHostApi.setUp(binding.binaryMessenger, null)
+        DeviceHostApi.setUp(binding.binaryMessenger, null)
         flutterApi = null
         context = null
         scope.cancel()
@@ -103,5 +107,13 @@ class NativeBridgePlugin :
             quickSettingsTile = Build.VERSION.SDK_INT >= Build.VERSION_CODES.N,
             onDeviceSpeech = onDevice,
         )
+    }
+
+    // --- DeviceHostApi ---
+    override fun battery(): BatteryInfo {
+        val bm = context?.getSystemService(Context.BATTERY_SERVICE) as? BatteryManager
+            ?: return BatteryInfo(level = -1, charging = false)
+        val level = bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
+        return BatteryInfo(level = if (level in 0..100) level.toLong() else -1, charging = bm.isCharging)
     }
 }

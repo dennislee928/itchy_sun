@@ -185,6 +185,50 @@ class PlatformCaps {
   }
 }
 
+class BatteryInfo {
+  BatteryInfo({required this.level, required this.charging});
+
+  /// 0–100, or -1 when unknown (e.g. Simulator).
+  int level;
+
+  bool charging;
+
+  List<Object?> _toList() {
+    return <Object?>[level, charging];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static BatteryInfo decode(Object result) {
+    result as List<Object?>;
+    return BatteryInfo(level: result[0]! as int, charging: result[1]! as bool);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! BatteryInfo || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(level, other.level) &&
+        _deepEquals(charging, other.charging);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'BatteryInfo(level: $level, charging: $charging)';
+  }
+}
+
 class _PigeonCodec extends StandardMessageCodec {
   const _PigeonCodec();
   @override
@@ -194,6 +238,9 @@ class _PigeonCodec extends StandardMessageCodec {
       buffer.putInt64(value);
     } else if (value is PlatformCaps) {
       buffer.putUint8(129);
+      writeValue(buffer, value.encode());
+    } else if (value is BatteryInfo) {
+      buffer.putUint8(130);
       writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
@@ -205,6 +252,8 @@ class _PigeonCodec extends StandardMessageCodec {
     switch (type) {
       case 129:
         return PlatformCaps.decode(readValue(buffer)!);
+      case 130:
+        return BatteryInfo.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
     }
@@ -308,5 +357,41 @@ abstract class TriggerFlutterApi {
         });
       }
     }
+  }
+}
+
+class DeviceHostApi {
+  /// Constructor for [DeviceHostApi]. The [binaryMessenger] named argument is
+  /// available for dependency injection. If it is left null, the default
+  /// BinaryMessenger will be used which routes to the host platform.
+  DeviceHostApi({
+    BinaryMessenger? binaryMessenger,
+    String messageChannelSuffix = '',
+  }) : pigeonVar_binaryMessenger = binaryMessenger,
+       pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty
+           ? '.$messageChannelSuffix'
+           : '';
+
+  final BinaryMessenger? pigeonVar_binaryMessenger;
+  static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
+
+  final String pigeonVar_messageChannelSuffix;
+
+  Future<BatteryInfo> battery() async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.native_bridge.DeviceHostApi.battery$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return pigeonVar_replyValue! as BatteryInfo;
   }
 }

@@ -47,3 +47,16 @@ abstract class TriggerFlutterApi {
   /// Fired when a trigger arrives while the Flutter engine is running.
   void onTrigger(String trigger);
 }
+
+class BatteryInfo {
+  BatteryInfo({required this.level, required this.charging});
+
+  /// 0–100, or -1 when unknown (e.g. Simulator).
+  int level;
+  bool charging;
+}
+
+@HostApi()
+abstract class DeviceHostApi {
+  BatteryInfo battery();
+}

@@ -90,3 +90,24 @@ class FakeTriggerSource implements TriggerSource {
   @override
   void dispose() => _controller.close();
 }
+
+/// Phone battery, for the bedtime device check.
+abstract interface class BatterySource {
+  Future<BatteryInfo> battery();
+}
+
+class PlatformBatterySource implements BatterySource {
+  PlatformBatterySource([DeviceHostApi? api]) : _api = api ?? DeviceHostApi();
+  final DeviceHostApi _api;
+  @override
+  Future<BatteryInfo> battery() => _api.battery();
+}
+
+class FakeBatterySource implements BatterySource {
+  FakeBatterySource({this.level = 80, this.charging = false});
+  int level;
+  bool charging;
+  @override
+  Future<BatteryInfo> battery() async =>
+      BatteryInfo(level: level, charging: charging);
+}
