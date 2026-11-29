@@ -117,7 +117,15 @@ Shared choices: Riverpod for state, go_router for navigation, drift for storage,
 - **Pinned:** `health` to 13.3.x (14.x needs compileSdk 37, like flutter_local_notifications 23).
 - **Deviation:** `battery_plus` was dropped (its `upower`→`dbus` 0.7 conflicts with `wakelock_plus`'s `dbus` 0.8 in the shared workspace) in favour of a 20-line native call.
 
+### Follow-up (2026-11-29): release workflow + crowd "nearby"
+- `.github/workflows/release.yml`: tag `vX.Y.Z` → release APKs (upload key from secrets, else debug key) and unsigned IPAs, SHA256SUMS, provenance attestation. Manual run = dry run.
+- Crowd home tab is now **附近**: Google Places (New) Nearby Search for gym / fitness_center / sports_complex within a 0.5–20 km slider, from the phone's GPS. Public/private split by name heuristic.
+- Crowd number order: live count (Taipei sports centres) > crowd reports (proxy now accepts `place:<id>`, `GET /reports?ids=`) > hour-of-day model × estimated capacity. **Google Places has no Popular Times / live busyness field**, so private gyms show estimates.
+- Sleep: dropped `healthkit.access` (clinical records), which blocked Personal Team signing.
+
 ## Open items needing the owner
+- Google Cloud: enable Places API (New), create a key restricted to that API (+ iOS bundle `dev.itchysun.crowd`), paste it into crowd → 設定 or build with `--dart-define=GOOGLE_PLACES_KEY=…`. Nearby Search is billed per request (3 per refresh).
+- Release signing: add `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` secrets for Play-uploadable APKs.
 1. **Devices:** run the spike checklists B1/D1 on a real iPhone (Action Button) and an Android 14+ phone.
 2. **Accounts/secrets:** TDX member keys, a Cloudflare KV namespace + `wrangler deploy`, a Home Assistant token, Apple signing (HealthKit capability on the App ID).
 3. **Outreach:** the venue-data email in A1 (draft provided).
