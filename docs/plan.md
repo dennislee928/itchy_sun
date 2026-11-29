@@ -77,3 +77,11 @@ Shared choices: Riverpod for state, go_router for navigation, drift for storage,
 - `integration_test` on a real iPhone (iOS 26) and an Android 14+ device for each app's main flow. Spikes B1, A1 and D1 are signed off only on physical devices; the Simulator can't run SpeechAnalyzer or the Action Button.
 - Each spike produces a short findings note in `docs/spikes/`, which updates the scores in `docs/ideas.md`.
 - `edge-proxy`: `wrangler dev` with contract tests against the TDX sandbox; confirm no secrets end up in the app bundle (`strings` on the built IPA/APK).
+
+---
+## Progress log
+### Phase 0: done (2026-11-29)
+- Pub workspace + melos 8 (`melos run analyze|test|format`), shared `analysis_options.yaml`, CI (`.github/workflows/ci.yml`).
+- Packages: `intent_router` (17 tests), `srs` (5), `core_storage` (4), `core_notify` (5), `core_ui` (3).
+- **Deviation:** `core_storage` is a drift/SQLite *JSON document store* (collection/id → JSON, `watch`, export/import) instead of per-app drift tables. This avoids build_runner codegen in four apps while keeping SQLite durability. Apps can add typed drift tables later if queries demand it.
+- **Moved:** `native_bridge` (Pigeon) is created in Phase 1, together with its first consumer (capture triggers / speech).
