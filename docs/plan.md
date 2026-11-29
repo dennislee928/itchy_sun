@@ -107,3 +107,17 @@ Shared choices: Riverpod for state, go_router for navigation, drift for storage,
 - `apps/crowd`: proxy mode with automatic direct-mode fallback; direct mode reads only server-rendered venues; a local hour-of-week baseline; trips → `decide()` (arrival-time occupancy = forecast + decaying live anomaly). 16 tests, iOS build verified.
 - **Deviation:** counts are fetched on request and cached 60 s, and the baseline cron runs every 10 min instead of a 1-min poll (KV free tier ≈1000 writes/day). **Not reused:** `YouBike-Optimization` is a station-demand ML pipeline and doesn't fit venue baselines.
 - **Needs owner:** TDX account and secrets, a KV namespace id, `wrangler deploy`, and sending the venue-data email.
+
+### Phase 4 (D, `apps/sleep`): done (2026-11-29)
+- Spike D1 → `docs/spikes/D1-garmin-sleep-sources.md`. D scored provisionally at 15.
+- `apps/sleep`: HealthKit/Health Connect gateway (sleep stages + steps), priority merge with bounded gap filling, steps-gap estimate, Garmin-missed flag, manual entry, source-coloured 18:00→18:00 timeline.
+- Status: phone battery (new `native_bridge.DeviceHostApi`), Home Assistant batteries + charging, low-battery banner, bedtime reminders for 7 days ahead.
+- Platform: HealthKit entitlement + usage strings; Health Connect permissions, rationale intent, `FlutterFragmentActivity`, minSdk 26.
+- Tests: 13. iOS build verified. Whole repo: 103 Dart tests in 11 packages + 10 Worker tests.
+- **Deviation:** `battery_plus` was dropped (its `upower`→`dbus` 0.7 conflicts with `wakelock_plus`'s `dbus` 0.8 in the shared workspace) in favour of a 20-line native call.
+
+## Open items needing the owner
+1. **Devices:** run the spike checklists B1/D1 on a real iPhone (Action Button) and an Android 14+ phone.
+2. **Accounts/secrets:** TDX member keys, a Cloudflare KV namespace + `wrangler deploy`, a Home Assistant token, Apple signing (HealthKit capability on the App ID).
+3. **Outreach:** the venue-data email in A1 (draft provided).
+4. **Deferred:** the iOS Live Activity for capture (Widget Extension target), and migrating to `package:material_ui` when moving past Flutter 3.47.
