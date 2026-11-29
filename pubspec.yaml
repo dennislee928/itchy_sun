@@ -5,6 +5,7 @@ environment:
 
 workspace:
   - packages/intent_router
+  - packages/srs
 
 dev_dependencies:
   melos: ^8.0.0
