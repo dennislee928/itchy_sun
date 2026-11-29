@@ -5,6 +5,7 @@ import 'package:core_storage/core_storage.dart';
 import 'package:crowd/src/app.dart';
 import 'package:crowd/src/data/crowd_repository.dart';
 import 'package:crowd/src/domain/commute.dart';
+import 'package:crowd/src/domain/gym.dart';
 import 'package:crowd/src/providers.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
@@ -56,6 +57,8 @@ void main() {
     );
     await tester.pumpWidget(app());
     await settle(tester);
+    await tester.tap(find.text('行程'));
+    await settle(tester);
     expect(find.text('家 → 士林'), findsOneWidget);
     // 55% now with no history → live value carried 30 min, below 60% threshold.
     expect(
@@ -72,5 +75,62 @@ void main() {
     expect(find.byKey(const Key('area-tpe-shilin-健身房')), findsOneWidget);
     expect(find.text('健身房 55 / 100（55%）'), findsOneWidget);
     expect(find.text('官網以 JS 顯示，需群眾回報'), findsOneWidget);
+  });
+
+  group('nearby', () {
+    final places = File('test/fixtures/places_gym.json').readAsStringSync();
+    final placesClient = MockClient((r) async {
+      if (r.url.host == 'places.googleapis.com') {
+        return http.Response.bytes(utf8.encode(places), 200);
+      }
+      return client
+          .send(http.Request(r.method, r.url))
+          .then(http.Response.fromStream);
+    });
+
+    Widget nearbyApp() => ProviderScope(
+      overrides: [
+        storeProvider.overrideWithValue(store),
+        httpProvider.overrideWithValue(placesClient),
+        clockProvider.overrideWithValue(() => now),
+        locationProvider.overrideWith(
+          (ref) async => const LatLng(25.0880, 121.5210),
+        ),
+      ],
+      child: const CrowdApp(),
+    );
+
+    testWidgets('without a key, asks for one', (tester) async {
+      await tester.pumpWidget(nearbyApp());
+      await settle(tester);
+      expect(find.text('前往設定'), findsOneWidget);
+    });
+
+    testWidgets('lists gyms with live, estimated and closed crowd', (
+      tester,
+    ) async {
+      await tester.runAsync(
+        () => CrowdRepository(store: store, client: client).setPlacesKey('k'),
+      );
+      await tester.pumpWidget(nearbyApp());
+      await settle(tester);
+      String people(String id) =>
+          tester.widget<Text>(find.byKey(Key('people-$id'))).data!;
+      // Shilin sports centre matches the scraped live count (55/100).
+      expect(people('ChIJshilinSportsCenter01'), '55 人');
+      expect(people('ChIJprivateGymXyz00002'), startsWith('約 '));
+      expect(people('ChIJclosedStudio000003'), '—');
+
+      await tester.tap(find.byKey(const Key('filter-private')));
+      await tester.pump();
+      expect(
+        find.byKey(const Key('gym-ChIJshilinSportsCenter01')),
+        findsNothing,
+      );
+      expect(
+        find.byKey(const Key('gym-ChIJprivateGymXyz00002')),
+        findsOneWidget,
+      );
+    });
   });
 }

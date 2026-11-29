@@ -1,0 +1,33 @@
+{
+  "places": [
+    {
+      "id": "ChIJshilinSportsCenter01",
+      "displayName": {"text": "臺北市士林運動中心", "languageCode": "zh-TW"},
+      "formattedAddress": "111台灣台北市士林區士商路1號",
+      "location": {"latitude": 25.0897, "longitude": 121.5222},
+      "rating": 4.2,
+      "userRatingCount": 5120,
+      "currentOpeningHours": {"openNow": true},
+      "primaryType": "sports_complex",
+      "googleMapsUri": "https://maps.google.com/?cid=1"
+    },
+    {
+      "id": "ChIJprivateGymXyz00002",
+      "displayName": {"text": "World Gym 士林店", "languageCode": "zh-TW"},
+      "location": {"latitude": 25.0950, "longitude": 121.5250},
+      "rating": 4.0,
+      "userRatingCount": 900,
+      "currentOpeningHours": {"openNow": true},
+      "primaryType": "gym"
+    },
+    {
+      "id": "ChIJclosedStudio000003",
+      "displayName": {"text": "小樹健身工作室"},
+      "location": {"latitude": 25.0880, "longitude": 121.5200},
+      "userRatingCount": 40,
+      "currentOpeningHours": {"openNow": false},
+      "primaryType": "fitness_center"
+    },
+    {"id": "broken-no-location", "displayName": {"text": "x"}}
+  ]
+}

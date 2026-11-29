@@ -82,6 +82,56 @@ class CrowdRepository {
   Future<void> setProxyUrl(String? url) =>
       store.put(settings, 'proxy', {'url': url});
 
+  /// Build-time key (`--dart-define=GOOGLE_PLACES_KEY=…`), overridable in
+  /// settings.
+  static const bundledPlacesKey = String.fromEnvironment('GOOGLE_PLACES_KEY');
+
+  Future<String?> placesKey() async {
+    final k = (await store.get(settings, 'places'))?.data['key'] as String?;
+    if (k != null && k.trim().isNotEmpty) return k.trim();
+    return bundledPlacesKey.isEmpty ? null : bundledPlacesKey;
+  }
+
+  Future<void> setPlacesKey(String? key) =>
+      store.put(settings, 'places', {'key': key});
+
+  Future<double> radiusKm() async =>
+      ((await store.get(settings, 'radius'))?.data['km'] as num?)?.toDouble() ??
+      2;
+
+  Future<void> setRadiusKm(double km) =>
+      store.put(settings, 'radius', {'km': km});
+
+  /// Crowd-report estimates for many ids at once. Needs the proxy.
+  Future<Map<String, ({double ratio, int n})>> reportsFor(
+    Iterable<String> ids,
+  ) async {
+    final proxy = await proxyUrl();
+    if (proxy == null || ids.isEmpty) return const {};
+    try {
+      final res = await client
+          .get(
+            Uri.parse('$proxy/reports')
+                .replace(queryParameters: {'ids': ids.take(60).join(',')}),
+          )
+          .timeout(const Duration(seconds: 10));
+      if (res.statusCode != 200) return const {};
+      final j = jsonDecode(utf8.decode(res.bodyBytes)) as Map<String, Object?>;
+      return {
+        for (final e
+            in ((j['reports'] as Map?) ?? const {})
+                .cast<String, Object?>()
+                .entries)
+          e.key: (
+            ratio: ((e.value! as Map)['ratio']! as num).toDouble(),
+            n: ((e.value! as Map)['n']! as num).toInt(),
+          ),
+      };
+    } on Object {
+      return const {};
+    }
+  }
+
   Future<List<Trip>> listTrips() async => [
     for (final d in await store.list(trips)) Trip.fromJson(d.data),
   ];

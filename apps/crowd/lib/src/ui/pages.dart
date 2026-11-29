@@ -229,11 +229,14 @@ class SettingsPage extends ConsumerStatefulWidget {
 
 class _SettingsPageState extends ConsumerState<SettingsPage> {
   final _url = TextEditingController();
+  final _key = TextEditingController();
   bool _loaded = false;
+  bool _keyLoaded = false;
 
   @override
   void dispose() {
     _url.dispose();
+    _key.dispose();
     super.dispose();
   }
 
@@ -244,11 +247,28 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
       _loaded = true;
       _url.text = p.value ?? '';
     }
+    final k = ref.watch(placesKeyProvider);
+    if (!_keyLoaded && k.hasValue) {
+      _keyLoaded = true;
+      _key.text = k.value ?? '';
+    }
     return Scaffold(
       appBar: AppBar(title: const Text('設定')),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          TextField(
+            key: const Key('places-key'),
+            controller: _key,
+            obscureText: true,
+            autocorrect: false,
+            decoration: const InputDecoration(
+              labelText: 'Google Places API key',
+              helperText: '用來搜尋附近健身房。請在 Google Cloud 把 key 限制為 Places API (New) 與此 App 的 bundle id。',
+              helperMaxLines: 3,
+            ),
+          ),
+          const SizedBox(height: 24),
           TextField(
             key: const Key('proxy-url'),
             controller: _url,
@@ -267,7 +287,17 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                   .setProxyUrl(
                     _url.text.trim().isEmpty ? null : _url.text.trim(),
                   );
+              await ref
+                  .read(repoProvider)
+                  .setPlacesKey(
+                    _key.text.trim().isEmpty ? null : _key.text.trim(),
+                  );
               ref.invalidate(proxyProvider);
+              ref.invalidate(placesKeyProvider);
+              if (context.mounted) {
+                ScaffoldMessenger.of(context)
+                    .showSnackBar(const SnackBar(content: Text('已儲存')));
+              }
             },
             child: const Text('儲存'),
           ),
