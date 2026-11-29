@@ -1,0 +1,22 @@
+name: itch_workspace
+publish_to: none
+environment:
+  sdk: ^3.9.0
+
+workspace:
+  - packages/intent_router
+
+dev_dependencies:
+  melos: ^8.0.0
+  flutter_lints: ^6.0.0
+
+melos:
+  scripts:
+    analyze:
+      run: dart run melos exec -c 4 -- flutter analyze .
+      description: Analyze every workspace package.
+    test:
+      run: dart run melos exec -c 2 --dir-exists=test -- flutter test
+      description: Run unit/widget tests in every package that has them.
+    format:
+      run: dart format --set-exit-if-changed .
