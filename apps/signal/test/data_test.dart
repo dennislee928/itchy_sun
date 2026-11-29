@@ -22,11 +22,13 @@ void main() {
   final client = MockClient((req) async {
     requests.add(req);
     final u = req.url.toString();
-    if (u.endsWith('reports/2026-11-29.json'))
+    if (u.endsWith('reports/2026-11-29.json')) {
       return http.Response('not yet', 404);
+    }
     if (u.endsWith('reports/2026-11-28.json')) {
-      if (req.headers['Authorization'] != 'Bearer tok')
+      if (req.headers['Authorization'] != 'Bearer tok') {
         return http.Response('no', 401);
+      }
       return http.Response(fx('sentinel.json'), 200);
     }
     if (u.contains('kev')) return http.Response(fx('kev.json'), 200);
