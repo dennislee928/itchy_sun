@@ -114,6 +114,7 @@ Shared choices: Riverpod for state, go_router for navigation, drift for storage,
 - Status: phone battery (new `native_bridge.DeviceHostApi`), Home Assistant batteries + charging, low-battery banner, bedtime reminders for 7 days ahead.
 - Platform: HealthKit entitlement + usage strings; Health Connect permissions, rationale intent, `FlutterFragmentActivity`, minSdk 26.
 - Tests: 13. iOS build verified. Whole repo: 103 Dart tests in 11 packages + 10 Worker tests.
+- **Pinned:** `health` to 13.3.x (14.x needs compileSdk 37, like flutter_local_notifications 23).
 - **Deviation:** `battery_plus` was dropped (its `upower`→`dbus` 0.7 conflicts with `wakelock_plus`'s `dbus` 0.8 in the shared workspace) in favour of a 20-line native call.
 
 ## Open items needing the owner

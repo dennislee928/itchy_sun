@@ -16,7 +16,7 @@ dependencies:
   core_ui:
   native_bridge:
   flutter_riverpod: ^3.5.0
-  health: ^14.0.0
+  health: ">=13.3.2 <14.0.0" # 14.x needs compileSdk 37 / AGP > 9.1
   http: ^1.6.0
   flutter_secure_storage: ^11.2.0
 
