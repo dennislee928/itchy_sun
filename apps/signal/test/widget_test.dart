@@ -107,7 +107,10 @@ void main() {
     expect(find.text('複習 1'), findsOneWidget);
     await tester.tap(find.text('顯示答案'));
     await tester.pumpAndSettle();
-    expect(tester.widget<SelectableText>(find.byType(SelectableText)).data, contains('npm/lodash'));
+    expect(
+      tester.widget<SelectableText>(find.byType(SelectableText)).data,
+      contains('npm/lodash'),
+    );
     await tester.tap(find.text('記得'));
     await settle(tester);
     // Learning step (10 min) → no longer due now.
