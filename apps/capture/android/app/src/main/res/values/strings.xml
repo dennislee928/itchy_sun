@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sc_capture">快記</string>
+    <string name="sc_count">記一組</string>
+    <string name="sc_night">睡前卸載</string>
+</resources>

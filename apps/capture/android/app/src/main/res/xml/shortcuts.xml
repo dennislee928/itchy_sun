@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Long-press the launcher icon. Each sets the trigger extra read by
+     native_bridge (dev.itchysun.trigger). -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="capture"
+        android:enabled="true"
+        android:icon="@android:drawable/ic_btn_speak_now"
+        android:shortcutShortLabel="@string/sc_capture">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="dev.itchysun.capture"
+            android:targetClass="dev.itchysun.capture.MainActivity">
+            <extra android:name="dev.itchysun.trigger" android:value="capture" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="count"
+        android:enabled="true"
+        android:icon="@android:drawable/ic_menu_add"
+        android:shortcutShortLabel="@string/sc_count">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="dev.itchysun.capture"
+            android:targetClass="dev.itchysun.capture.MainActivity">
+            <extra android:name="dev.itchysun.trigger" android:value="count" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="night"
+        android:enabled="true"
+        android:icon="@android:drawable/ic_lock_idle_alarm"
+        android:shortcutShortLabel="@string/sc_night">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="dev.itchysun.capture"
+            android:targetClass="dev.itchysun.capture.MainActivity">
+            <extra android:name="dev.itchysun.trigger" android:value="night" />
+        </intent>
+    </shortcut>
+</shortcuts>

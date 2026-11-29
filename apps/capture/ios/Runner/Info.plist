@@ -6,8 +6,12 @@
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>用麥克風錄下你的語音快記（只在裝置上辨識）。</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>把語音快記轉成文字，優先使用裝置端辨識。</string>
 	<key>CFBundleDisplayName</key>
-	<string>Capture</string>
+	<string>快記</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
