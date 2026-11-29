@@ -2,7 +2,7 @@ import { addSample, emptyBaseline, forecast, type Baseline } from './baseline.ts
 import { parseOccupancy, type AreaCount } from './occupancy.ts';
 import { aggregate, hashClient, isLevel, type Report } from './reports.ts';
 import { TdxToken, tdxTarget } from './tdx.ts';
-import { VENUES, type Venue } from './venues.ts';
+import { isReportTarget, VENUES, type Venue } from './venues.ts';
 
 export interface Env {
   CROWD: KVNamespace;
@@ -85,7 +85,7 @@ async function postReport(req: Request, env: Env): Promise<Response> {
     return json({ error: 'invalid json' }, 400);
   }
   const { venue, level } = (body ?? {}) as { venue?: unknown; level?: unknown };
-  if (typeof venue !== 'string' || !VENUES.some((v) => v.id === venue) || !isLevel(level)) {
+  if (!isReportTarget(venue) || !isLevel(level)) {
     return json({ error: 'venue/level' }, 400);
   }
   const ip = req.headers.get('cf-connecting-ip') ?? 'unknown';
@@ -100,6 +100,20 @@ async function postReport(req: Request, env: Env): Promise<Response> {
     env.CROWD.put(rl, '1', { expirationTtl: 600 }),
   ]);
   return json({ ok: true, estimate: aggregate(recent, now) }, 201);
+}
+
+/** GET /reports?ids=a,b — current report estimate per id (max 60). */
+async function getReports(req: Request, env: Env): Promise<Response> {
+  const ids = [...new Set((new URL(req.url).searchParams.get('ids') ?? '').split(',').filter(isReportTarget))].slice(0, 60);
+  const now = Date.now();
+  const out: Record<string, { ratio: number; n: number }> = {};
+  await Promise.all(
+    ids.map(async (id) => {
+      const a = aggregate(await loadReports(env, id), now);
+      if (a) out[id] = a;
+    }),
+  );
+  return json({ at: now, reports: out }, 200, 30);
 }
 
 async function tdx(req: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
@@ -129,6 +143,7 @@ export default {
     if (req.method === 'GET' && pathname === '/health') return json({ ok: true });
     if (req.method === 'GET' && pathname === '/venues') return venues(env, ctx);
     if (req.method === 'POST' && pathname === '/reports') return postReport(req, env);
+    if (req.method === 'GET' && pathname === '/reports') return getReports(req, env);
     if (req.method === 'GET' && pathname.startsWith('/tdx/')) return tdx(req, env, ctx);
     return json({ error: 'not found' }, 404);
   },

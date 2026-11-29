@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import { addSample, emptyBaseline, forecast, hourOfWeek } from '../src/baseline.ts';
 import { aggregate, hashClient, isLevel } from '../src/reports.ts';
 import { TdxToken, tdxTarget } from '../src/tdx.ts';
+import { isReportTarget } from '../src/venues.ts';
 
 test('hourOfWeek uses Asia/Taipei', () => {
   // 2026-11-29 is a Sunday; 08:00Z = 16:00 Taipei → Sunday(6)*24+16
@@ -75,4 +76,13 @@ test('tdx token caches and refreshes before expiry', async () => {
   assert.equal(calls, 1);
   t = 3600_000 - 30_000; // within 60 s of expiry
   assert.equal(await tok.get(), 'tok2');
+});
+
+test('report targets: known venues and Google place ids only', () => {
+  assert.ok(isReportTarget('tpe-shilin'));
+  assert.ok(isReportTarget('place:ChIJN1t_tDeuEmsRUsoyG83frY4'));
+  assert.ok(!isReportTarget('place:short'));
+  assert.ok(!isReportTarget('place:../../etc'));
+  assert.ok(!isReportTarget('tpe-nowhere'));
+  assert.ok(!isReportTarget(42));
 });
