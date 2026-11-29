@@ -26,7 +26,6 @@ jobs:
 
   build-android:
     needs: analyze-test
-    if: ${{ hashFiles('apps/*/pubspec.yaml') != '' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -41,13 +40,13 @@ jobs:
       - run: flutter pub get
       - name: Build debug APKs
         run: |
+          shopt -s nullglob
           for app in apps/*/; do
             (cd "$app" && flutter build apk --debug)
           done
 
   build-ios:
     needs: analyze-test
-    if: ${{ hashFiles('apps/*/pubspec.yaml') != '' }}
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
@@ -58,6 +57,7 @@ jobs:
       - run: flutter pub get
       - name: Build iOS (no codesign)
         run: |
+          shopt -s nullglob
           for app in apps/*/; do
             (cd "$app" && flutter build ios --debug --no-codesign)
           done
