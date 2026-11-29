@@ -85,3 +85,10 @@ Shared choices: Riverpod for state, go_router for navigation, drift for storage,
 - Packages: `intent_router` (17 tests), `srs` (5), `core_storage` (4), `core_notify` (5), `core_ui` (3).
 - **Deviation:** `core_storage` is a drift/SQLite *JSON document store* (collection/id → JSON, `watch`, export/import) instead of per-app drift tables. This avoids build_runner codegen in four apps while keeping SQLite durability. Apps can add typed drift tables later if queries demand it.
 - **Moved:** `native_bridge` (Pigeon) is created in Phase 1, together with its first consumer (capture triggers / speech).
+
+### Phase 1 (B, `apps/capture`): done (2026-11-29)
+- `native_bridge` (Pigeon): iOS App Intents handoff, Android QS tile + shortcuts, on-device speech capability probe.
+- `apps/capture`: ride / workout / night / review modes, `CaptureFlow` (listen → route → store → speak), `WorkoutSession` counter, BT-remote keys, reminders via `core_notify` with quiet hours.
+- Tests: native_bridge 3, capture 19. iOS no-codesign build verified locally; Android build in CI.
+- Spike B1 → `docs/spikes/B1-screenless-trigger.md` (fallback design, device checklist). B re-scored 18 → 17.
+- **Deferred:** the iOS Live Activity (stop/pause from the lock screen) needs a Widget Extension target, best added in Xcode. **Dropped:** the Android microphone foreground service; capture runs only while the app is in the foreground (black screen), which avoids Android 14+ background-start limits.
