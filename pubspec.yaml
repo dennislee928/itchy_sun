@@ -7,6 +7,7 @@ workspace:
   - apps/capture
   - apps/signal
   - apps/crowd
+  - apps/sleep
   - packages/intent_router
   - packages/srs
   - packages/core_storage
@@ -28,3 +29,6 @@ melos:
       description: Run unit/widget tests in every package that has them.
     format:
       run: dart format --set-exit-if-changed apps packages
+    check:
+      run: dart format --output=none --set-exit-if-changed apps packages && melos run analyze && melos run test
+      description: Pre-commit gate (same as CI analyze-test).
