@@ -261,8 +261,9 @@ class StepSample {
   final int count;
 }
 
-/// Longest stretch between 20:00 and 11:00 with no step sample above
-/// [activeSteps] (bathroom trips tolerated), if ≥ [minSleep].
+/// Longest stretch between 20:00 and 11:00, bounded by activity on both
+/// sides, with no step sample above [activeSteps] (bathroom trips
+/// tolerated), if ≥ [minSleep].
 Segment? inferFromSteps(
   DateTime night,
   List<StepSample> steps, {
@@ -281,17 +282,21 @@ Segment? inferFromSteps(
           )
           .toList()
         ..sort((a, b) => a.start.compareTo(b.start));
-  var cursor = from;
+  // A gap counts only when bounded by activity on both sides: no samples at
+  // all (phone left behind, no data) must not look like 15 h of sleep.
   Interval? best;
-  for (final s in [...active, StepSample(to, to, 0)]) {
-    if (s.start.isAfter(cursor)) {
-      final gap = (start: cursor, end: s.start);
-      if (best == null ||
-          gap.end.difference(gap.start) > best.end.difference(best.start)) {
-        best = gap;
-      }
+  for (var i = 0; i + 1 < active.length; i++) {
+    final gapStart = active
+        .take(i + 1)
+        .map((s) => s.end)
+        .reduce((a, b) => a.isAfter(b) ? a : b);
+    final gapEnd = active[i + 1].start;
+    if (!gapEnd.isAfter(gapStart)) continue;
+    final gap = (start: gapStart, end: gapEnd);
+    if (best == null ||
+        gap.end.difference(gap.start) > best.end.difference(best.start)) {
+      best = gap;
     }
-    if (s.end.isAfter(cursor)) cursor = s.end;
   }
   if (best == null || best.end.difference(best.start) < minSleep) return null;
   // Falling asleep / waking take a while: trim 15 min each side.

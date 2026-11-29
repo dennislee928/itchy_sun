@@ -1,5 +1,6 @@
 package dev.itchysun.sleep
 
-import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.android.FlutterFragmentActivity
 
-class MainActivity : FlutterActivity()
+// The health plugin's Health Connect permission flow needs a FragmentActivity.
+class MainActivity : FlutterFragmentActivity()

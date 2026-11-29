@@ -6,8 +6,12 @@
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>NSHealthShareUsageDescription</key>
+	<string>讀取 Garmin、手錶與 iPhone 寫入「健康」的睡眠與步數，在 Garmin 漏記時補上當晚資料。</string>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>本 App 不會寫入健康資料。</string>
 	<key>CFBundleDisplayName</key>
-	<string>Sleep</string>
+	<string>睡眠備援</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
