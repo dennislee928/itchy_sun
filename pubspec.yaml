@@ -9,6 +9,7 @@ workspace:
   - packages/core_storage
   - packages/core_ui
   - packages/core_notify
+  - packages/native_bridge
 
 dev_dependencies:
   melos: ^8.0.0
