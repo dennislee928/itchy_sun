@@ -1,0 +1,6 @@
+[
+ {"StopUID":"TPE1","StopName":{"Zh_tw":"士林運動中心","En":"Shilin Sports Center"},"RouteName":{"Zh_tw":"620"},"Direction":0,"EstimateTime":420,"StopStatus":0},
+ {"StopUID":"TPE1","StopName":{"Zh_tw":"士林運動中心"},"RouteName":{"Zh_tw":"620"},"Direction":0,"EstimateTime":180,"StopStatus":0},
+ {"StopUID":"TPE2","StopName":{"Zh_tw":"士林運動中心"},"RouteName":{"Zh_tw":"620"},"Direction":1,"EstimateTime":60,"StopStatus":0},
+ {"StopUID":"TPE3","StopName":{"Zh_tw":"捷運劍潭站"},"RouteName":{"Zh_tw":"620"},"Direction":0,"StopStatus":1}
+]

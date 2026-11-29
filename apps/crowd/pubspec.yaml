@@ -1,0 +1,26 @@
+name: crowd
+description: "人流＋通勤決策: go now or wait, from venue crowd levels and commute ETA."
+publish_to: none
+version: 0.1.0+1
+resolution: workspace
+
+environment:
+  sdk: ^3.13.0
+  flutter: ">=3.44.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  core_storage:
+  core_ui:
+  flutter_riverpod: ^3.5.0
+  http: ^1.6.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  drift: ^2.35.0
+
+flutter:
+  uses-material-design: true
