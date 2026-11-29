@@ -5,7 +5,7 @@ import 'package:timezone/timezone.dart' as tz;
 
 import 'planner.dart';
 
-abstract interface class Notifier {
+abstract interface class NoteScheduler {
   Future<bool> init();
   Future<void> schedule(PlannedNote note);
   Future<void> cancel(String key);
@@ -16,7 +16,7 @@ abstract interface class Notifier {
 }
 
 /// In-memory notifier for tests and previews.
-class MemoryNotifier implements Notifier {
+class MemoryScheduler implements NoteScheduler {
   final scheduled = <String, PlannedNote>{};
   final shown = <PlannedNote>[];
 
@@ -36,8 +36,8 @@ class MemoryNotifier implements Notifier {
 ///
 /// One-off notes are scheduled as absolute UTC instants, so no device time
 /// zone lookup is needed.
-class LocalNotifier implements Notifier {
-  LocalNotifier({
+class LocalScheduler implements NoteScheduler {
+  LocalScheduler({
     this.channelId = 'itch_default',
     this.channelName = 'Reminders',
     FlutterLocalNotificationsPlugin? plugin,

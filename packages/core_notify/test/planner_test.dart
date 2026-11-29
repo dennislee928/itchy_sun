@@ -71,8 +71,8 @@ void main() {
     expect(stableNotificationId('reminder:xyz'), greaterThanOrEqualTo(0));
   });
 
-  test('MemoryNotifier records', () async {
-    final m = MemoryNotifier();
+  test('MemoryScheduler records', () async {
+    final m = MemoryScheduler();
     await m.schedule(PlannedNote(key: 'k', at: now, title: 't'));
     await m.cancel('k');
     expect(m.scheduled, isEmpty);

@@ -1,6 +1,6 @@
 /// Local notifications: a pure, testable planner plus a plugin-backed
-/// [Notifier]. Apps depend on the [Notifier] interface so tests can use
-/// [MemoryNotifier].
+/// [NoteScheduler]. Apps depend on the [NoteScheduler] interface so tests can use
+/// [MemoryScheduler].
 library;
 
 export 'src/planner.dart';
