@@ -20,8 +20,9 @@ void main() {
   final client = MockClient((r) async {
     hits.add('${r.method} ${r.url}');
     final u = r.url.toString();
-    if (u == 'https://www.slsc-taipei.org/')
+    if (u == 'https://www.slsc-taipei.org/') {
       return http.Response.bytes(utf8.encode(shilin), 200);
+    }
     if (u.contains('tpejjsports')) return http.Response('down', 503);
     if (u == 'https://proxy.test/venues') {
       return http.Response.bytes(
@@ -71,8 +72,9 @@ void main() {
     )) {
       return http.Response.bytes(utf8.encode(eta), 200);
     }
-    if (u == 'https://proxy.test/reports')
+    if (u == 'https://proxy.test/reports') {
       return http.Response('{"ok":true}', 201);
+    }
     return http.Response('nope', 404);
   });
 
