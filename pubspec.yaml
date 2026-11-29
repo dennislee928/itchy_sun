@@ -6,6 +6,9 @@ environment:
 workspace:
   - packages/intent_router
   - packages/srs
+  - packages/core_storage
+  - packages/core_ui
+  - packages/core_notify
 
 dev_dependencies:
   melos: ^8.0.0
