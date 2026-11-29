@@ -1,4 +1,4 @@
-# itch: four local-first mobile apps
+# itchy_sun · four local-first mobile apps
 
 A Flutter monorepo (Dart pub workspace + melos).
 

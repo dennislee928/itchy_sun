@@ -1,5 +1,6 @@
 # private reference / secrets
 .ignore/
+*ignore/
 *.pem
 *.p12
 *.jks
