@@ -1,0 +1,18 @@
+name = "itch-edge-proxy"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+
+# Baseline sampling every 10 min (KV free tier ≈1000 writes/day).
+# Live counts are fetched on request and cached 60 s in the Cache API.
+[triggers]
+crons = ["*/10 * * * *"]
+
+# `wrangler kv namespace create CROWD`, then paste the id here.
+[[kv_namespaces]]
+binding = "CROWD"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"
+
+# Secrets (never committed):
+#   wrangler secret put TDX_CLIENT_ID
+#   wrangler secret put TDX_CLIENT_SECRET
+#   wrangler secret put REPORT_SALT
