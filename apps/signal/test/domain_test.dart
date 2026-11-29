@@ -58,10 +58,7 @@ void main() {
     test('merges advisory and blog post sharing a GHSA alias', () {
       final s = parseSentinel(fj('sentinel.json'));
       final rss = parseFeed(fx('rss.xml'), label: 'HN');
-      final merged = dedupe([
-        ...s,
-        ...rss,
-      ]);
+      final merged = dedupe([...s, ...rss]);
       expect(merged, hasLength(3));
       final m = merged.firstWhere((e) => e.id == 'CVE-2026-1111');
       expect(m.sources, containsAll(['sentinel', 'feed:HN']));
