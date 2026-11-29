@@ -20,4 +20,6 @@ The four criteria columns are kept as `C1–C4`, each scored 0–5, because thei
   FSRS has a maintained Dart package (`fsrs`).
 - **D**: Garmin writes sleep, including stages, to Apple Health, and has written to Health Connect since about June 2025 with some fields withheld.
 
+- **C (implemented)**: keyless sources confirmed: the CISA KEV JSON is public (~1.9 MB, includes CWEs) and GitHub `releases.atom` needs no token. vuln-sentinel's `reports/<date>.json` is consumed unchanged.
+
 Spike results update this table: see `docs/spikes/`.

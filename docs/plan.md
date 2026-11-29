@@ -92,3 +92,11 @@ Shared choices: Riverpod for state, go_router for navigation, drift for storage,
 - Tests: native_bridge 3, capture 19. iOS no-codesign build verified locally; Android build in CI.
 - Spike B1 → `docs/spikes/B1-screenless-trigger.md` (fallback design, device checklist). B re-scored 18 → 17.
 - **Deferred:** the iOS Live Activity (stop/pause from the lock screen) needs a Widget Extension target, best added in Xcode. **Dropped:** the Android microphone foreground service; capture runs only while the app is in the foreground (black screen), which avoids Android 14+ background-start limits.
+
+### Phase 2 (C, `apps/signal`): done (2026-11-29)
+- Sources: vuln-sentinel `reports/{date}.json` (with yesterday fallback and an optional bearer token for a private ops repo), CISA KEV (30-day window), RSS/Atom including GitHub `releases.atom`. Per-source failures are reported, not fatal.
+- Filtering: canonical CVE/GHSA ids, URL normalisation, alias-based dedupe (an advisory and a blog post about it merge), watchlist matching (packages/products/CWEs/keywords/muted/min CVSS), relevance × freshness (3-day half-life) with a noise gate.
+- Study: FSRS cards from advisories or notes, weak spots first, review notifications coalesced outside quiet hours.
+- Tests: 18 (domain, data with MockClient, widgets). iOS build verified.
+- **Deviation:** no change to `vuln-sentinel` was needed, because it already writes the daily JSON the app reads. NVD is kept server-side by design (its key can't be shared).
+- **Fix (affects Phase 1):** `flutter_local_notifications` is pinned to ^22 (compileSdk 36) and core-library desugaring is on, so the CI Android build passes.
