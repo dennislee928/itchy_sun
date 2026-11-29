@@ -100,3 +100,10 @@ Shared choices: Riverpod for state, go_router for navigation, drift for storage,
 - Tests: 18 (domain, data with MockClient, widgets). iOS build verified.
 - **Deviation:** no change to `vuln-sentinel` was needed, because it already writes the daily JSON the app reads. NVD is kept server-side by design (its key can't be shared).
 - **Fix (affects Phase 1):** `flutter_local_notifications` is pinned to ^22 (compileSdk 36) and core-library desugaring is on, so the CI Android build passes.
+
+### Phase 3 (A, `apps/crowd` + `services/edge-proxy`): done (2026-11-29)
+- Spike A1 → `docs/spikes/A1-venue-crowd-data.md`: Shilin is server-rendered (live), Daan is a JS shell, there's no open-data API, and the robots/terms situation is recorded. A data-access email is drafted (sending it is the owner's call).
+- `edge-proxy` (Cloudflare Worker): `/venues` (live counts with a 60 s Cache API entry, forecast, report estimate), `POST /reports` (salted-IP rate limit, 2 h TTL), `/tdx/*` allow-listed passthrough with an OIDC token cache. 10 node tests, tsc clean, bundles at 9.9 KiB, CI job added.
+- `apps/crowd`: proxy mode with automatic direct-mode fallback; direct mode reads only server-rendered venues; a local hour-of-week baseline; trips → `decide()` (arrival-time occupancy = forecast + decaying live anomaly). 16 tests, iOS build verified.
+- **Deviation:** counts are fetched on request and cached 60 s, and the baseline cron runs every 10 min instead of a 1-min poll (KV free tier ≈1000 writes/day). **Not reused:** `YouBike-Optimization` is a station-demand ML pipeline and doesn't fit venue baselines.
+- **Needs owner:** TDX account and secrets, a KV namespace id, `wrangler deploy`, and sending the venue-data email.
