@@ -17,10 +17,10 @@ dev_dependencies:
 melos:
   scripts:
     analyze:
-      run: dart run melos exec -c 4 -- flutter analyze .
+      run: melos exec -c 4 -- flutter analyze .
       description: Analyze every workspace package.
     test:
-      run: dart run melos exec -c 2 --dir-exists=test -- flutter test
+      run: melos exec -c 2 --dir-exists=test -- flutter test
       description: Run unit/widget tests in every package that has them.
     format:
-      run: dart format --set-exit-if-changed .
+      run: dart format --set-exit-if-changed apps packages

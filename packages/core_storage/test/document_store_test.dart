@@ -45,7 +45,12 @@ void main() {
   });
 
   test('export/import round-trip', () async {
-    await store.putAll('c', {'1': {'a': 1}, '2': {'b': [1, 2]}});
+    await store.putAll('c', {
+      '1': {'a': 1},
+      '2': {
+        'b': [1, 2],
+      },
+    });
     final dump = await store.exportAll();
     final other = DocumentStore(NativeDatabase.memory());
     await other.importAll(dump);
